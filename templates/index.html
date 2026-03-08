@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insurance Fraud Detection AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-gradient-start: #0f172a;
+            --bg-gradient-end: #1e1b4b;
+            --surface: rgba(255, 255, 255, 0.05);
+            --surface-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(15, 23, 42, 0.6);
+            --input-border: rgba(255, 255, 255, 0.15);
+            --input-focus: #818cf8;
+            --danger: #ef4444;
+            --success: #10b981;
+            --danger-bg: rgba(239, 68, 68, 0.1);
+            --success-bg: rgba(16, 185, 129, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--surface-border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeUp 0.6s ease-out;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        fieldset {
+            border: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        legend {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--surface-border);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        legend svg {
+            color: #818cf8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            position: relative;
+        }
+
+        label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .input-group:focus-within label {
+            color: var(--input-focus);
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+            -moz-appearance: textfield;
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input::placeholder {
+            color: rgba(148, 163, 184, 0.4);
+        }
+
+        input:focus {
+            border-color: var(--input-focus);
+            box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.1);
+            background: rgba(15, 23, 42, 0.8);
+        }
+
+        input:hover:not(:focus) {
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-submit {
+            margin-top: 10px;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), #818cf8);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -10px var(--primary);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-submit::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.5s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -10px var(--primary);
+        }
+
+        .btn-submit:hover::after {
+            left: 100%;
+        }
+
+        .btn-submit:active {
+            transform: translateY(1px);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2rem;
+            animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-fraud {
+            background: var(--danger-bg);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            box-shadow: 0 0 20px rgba(239, 68, 68, 0.1);
+        }
+
+        .result-legit {
+            background: var(--success-bg);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+        }
+
+        .result-error {
+            background: rgba(245, 158, 11, 0.1);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: scaleUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.3s;
+            padding: 5px;
+        }
+
+        .modal-close:hover {
+            color: var(--text-main);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleUp {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .result-icon {
+            margin-bottom: 20px;
+            display: inline-flex;
+            padding: 20px;
+            border-radius: 50%;
+        }
+
+        .result-fraud .result-icon {
+            background: var(--danger-bg);
+            color: #fca5a5;
+            box-shadow: 0 0 30px rgba(239, 68, 68, 0.2);
+        }
+
+        .result-legit .result-icon {
+            background: var(--success-bg);
+            color: #6ee7b7;
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.2);
+        }
+
+        .result-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .result-desc {
+            color: var(--text-muted);
+            margin-bottom: 25px;
+            line-height: 1.5;
+            font-size: 1.05rem;
+        }
+
+        .modal-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .result-fraud .modal-btn {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+        }
+
+        .result-fraud .modal-btn:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6);
+        }
+
+        .result-legit .modal-btn {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+        }
+
+        .result-legit .modal-btn:hover {
+            background: #059669;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <div class="header">
+            <h1>Insurance Fraud Detection AI</h1>
+            <p>Advanced machine learning to analyze claims securely and instantly.</p>
+        </div>
+
+        <form action="/predict" method="post">
+
+            <fieldset>
+                <legend>
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <polyline points="17 11 19 13 23 9"></polyline>
+                    </svg>
+                    Policyholder & Claim Details
+                </legend>
+                <div class="grid">
+                    <div class="input-group">
+                        <label for="customer_birth_year">Customer Birth Year</label>
+                        <input type="number" id="customer_birth_year" name="customer_birth_year" placeholder="e.g. 1980"
+                            required>
+                    </div>
+                    <div class="input-group">
+                        <label for="insured_zip">Insured Zip Code</label>
+                        <input type="number" id="insured_zip" name="insured_zip" placeholder="e.g. 43215" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="days_to_claim">Days to Claim</label>
+                        <input type="number" id="days_to_claim" name="days_to_claim" placeholder="e.g. 5" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="total_claim_amount">Total Claim Amount ($)</label>
+                        <input type="number" id="total_claim_amount" name="total_claim_amount" placeholder="e.g. 5000"
+                            required>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path
+                            d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a2 2 0 0 0-1.6-.8H8.3a2 2 0 0 0-1.6.8L4 11l-5.16.86a1 1 0 0 0-.84.99V16h3m10 0a3 3 0 1 1-6 0m10 0a3 3 0 1 1-6 0">
+                        </path>
+                    </svg>
+                    Vehicle Details
+                </legend>
+                <div class="grid">
+                    <div class="input-group">
+                        <label for="auto_year">Vehicle Year</label>
+                        <input type="number" id="auto_year" name="auto_year" placeholder="e.g. 2018" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="auto_make">Auto Make (Encoded: 0-10)</label>
+                        <input type="number" id="auto_make" name="auto_make" placeholder="e.g. 3" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="auto_model">Auto Model (Encoded: 0-30)</label>
+                        <input type="number" id="auto_model" name="auto_model" placeholder="e.g. 12" required>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path
+                            d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                        </path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    Incident Details
+                </legend>
+                <div class="grid">
+                    <div class="input-group">
+                        <label for="incident_type">Incident Type (Encoded: 0-3)</label>
+                        <input type="number" id="incident_type" name="incident_type" placeholder="e.g. 1" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="collision_type">Collision Type (Encoded: 0-3)</label>
+                        <input type="number" id="collision_type" name="collision_type" placeholder="e.g. 2" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="incident_severity">Incident Severity (Encoded: 0-3)</label>
+                        <input type="number" id="incident_severity" name="incident_severity" placeholder="e.g. 0"
+                            required>
+                    </div>
+                    <div class="input-group">
+                        <label for="incident_state">Incident State (Encoded: 0-7)</label>
+                        <input type="number" id="incident_state" name="incident_state" placeholder="e.g. 4" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="incident_city">Incident City (Encoded: 0-5)</label>
+                        <input type="number" id="incident_city" name="incident_city" placeholder="e.g. 2" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="incident_location">Incident Location (Encoded: 0-5)</label>
+                        <input type="number" id="incident_location" name="incident_location" placeholder="e.g. 3"
+                            required>
+                    </div>
+                </div>
+            </fieldset>
+
+            <button type="submit" class="btn-submit">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                </svg>
+                Analyze Claim
+            </button>
+        </form>
+
+        {% if prediction_text %}
+        <div class="modal-overlay" id="resultModal">
+            <div class="modal-content">
+                <button class="modal-close" type="button"
+                    onclick="document.getElementById('resultModal').style.display='none'" aria-label="Close">
+                    <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+
+                {% if "Fraudulent" in prediction_text %}
+                <div class="result-wrapper result-fraud">
+                    <div class="result-icon">
+                        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path
+                                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                            </path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
+                    </div>
+                    <h2 class="result-title" style="color: #fca5a5;">High Alert!</h2>
+                    <p class="result-desc">Our AI has detected patterns commonly associated with a <strong>Fraudulent
+                            Claim</strong>. Manual review is highly recommended.</p>
+                    <button class="modal-btn" type="button"
+                        onclick="document.getElementById('resultModal').style.display='none'">Dismiss Warning</button>
+                </div>
+                {% elif "Legitimate" in prediction_text %}
+                <div class="result-wrapper result-legit">
+                    <div class="result-icon">
+                        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        </svg>
+                    </div>
+                    <h2 class="result-title" style="color: #6ee7b7;">Safe & Verified</h2>
+                    <p class="result-desc">The analysis indicates this is likely a <strong>Legitimate Claim</strong>. No
+                        suspicious patterns were found by our detection model.</p>
+                    <button class="modal-btn" type="button"
+                        onclick="document.getElementById('resultModal').style.display='none'">Continue
+                        Processing</button>
+                </div>
+                {% else %}
+                <div class="result-wrapper result-error">
+                    <div class="result-icon" style="color: #fbbf24; background: rgba(245, 158, 11, 0.1);">
+                        <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="16" x2="12" y2="12"></line>
+                            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                        </svg>
+                    </div>
+                    <h2 class="result-title" style="color: #fbbf24;">Validation Error</h2>
+                    <p class="result-desc">{{ prediction_text }}</p>
+                    <button class="modal-btn" type="button"
+                        style="background:#f59e0b; color:white; box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);"
+                        onclick="document.getElementById('resultModal').style.display='none'">Try Again</button>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Optional script to close modal if clicked completely outside -->
+        <script>
+            window.onclick = function (event) {
+                var modal = document.getElementById("resultModal");
+                if (event.target == modal) {
+                    modal.style.display = "none";
+                }
+            }
+        </script>
+        {% endif %}
+
+    </div>
+
+</body>
+
+</html>
