@@ -2,11 +2,6 @@
 
 This is a machine learning-based web application built with Flask that predicts whether an auto insurance claim is fraudulent or legitimate. 
 
-<div align="center">
-  <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=1000&auto=format&fit=crop" alt="Dashboard Screenshot Placeholder" width="600px"/>
-  <br/>
-  <i>(Replace this image with a screenshot of your actual application)</i>
-</div>
 
 ## Overview
 The application takes various details about an incident and the claimant (such as auto details, incident severity, total claim amount, etc.) through a web-based form and utilizes a pre-trained model to classify the claim as Fraudulent or Legitimate.
